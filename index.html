@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMMAR FLOW</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#f2f5fa;color:#182338}
+header{background:#101d35;color:white;padding:22px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:#b9c9e2}
+main{max-width:1100px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow:auto;margin:15px 0}
+button{border:0;padding:12px 17px;border-radius:9px;background:#173d69;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#e4eaf3;color:#172b49}
+button.danger{background:#a52e37}
+.panel{background:white;border-radius:13px;padding:17px;margin-bottom:15px;box-shadow:0 3px 15px #152d5010}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#f0f5fb;padding:15px;border-radius:10px}
+.stat small{color:#60718a}
+.stat strong{display:block;font-size:23px;margin-top:8px}
+input,select{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #d5deea;border-radius:8px;font:inherit;background:white}
+label{font-size:14px;font-weight:bold}
+h2{font-size:19px}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:right;padding:12px;border-bottom:1px solid #e6ebf2;font-size:13px}
+.table-wrap{overflow:auto}
+.hidden{display:none}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+small.note{color:#75839a}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>AMMAR FLOW</h1>
+<p>نظام إدارة الأعمال الذكي | تطوير عمار الصبيحي</p>
+</header>
+
+<main>
+<nav>
+<button onclick="show( home )">الرئيسية</button>
+<button onclick="show( customers )">العملاء</button>
+<button onclick="show( bookings )">الحجوزات</button>
+<button onclick="show( payments )">المدفوعات</button>
+</nav>
+
+<section id="home">
+<div class="panel">
+<h2>لوحة التحكم</h2>
+<div class="stats">
+<div class="stat"><small>العملاء</small><strong id="sCustomers">0</strong></div>
+<div class="stat"><small>الحجوزات</small><strong id="sBookings">0</strong></div>
+<div class="stat"><small>المبالغ المحصلة</small><strong id="sPaid">0</strong></div>
+<div class="stat"><small>المبالغ المتبقية</small><strong id="sDue">0</strong></div>
+</div>
+</div>
+<div class="panel">
+<h2>مرحباً بك في AMMAR FLOW</h2>
+<p>من هنا تستطيع إدارة عملائك وحجوزاتهم ومدفوعاتهم.</p>
+<small class="note">هذه نسخة تجريبية تحفظ بياناتها على نفس المتصفح والجهاز.</small>
+</div>
+</section>
+
+<section id="customers" class="hidden">
+<div class="panel">
+<h2>إضافة عميل جديد</h2>
+<label>اسم العميل</label>
+<input id="cName" placeholder="اسم العميل">
+<label>رقم واتساب مع مفتاح الدولة</label>
+<input id="cPhone" placeholder="9677XXXXXXXX">
+<label>نوع الخدمة</label>
+<select id="cService">
+<option>عمرة</option><option>حج</option>
+<option>حجز طيران</option><option>حجز فندق</option><option>أخرى</option>
+</select>
+<button onclick="addCustomer()">حفظ العميل</button>
+</div>
+<div class="panel">
+<h2>قائمة العملاء</h2>
+<div class="table-wrap">
+<table><thead><tr><th>الاسم</th><th>الهاتف</th><th>الخدمة</th><th>واتساب</th></tr></thead>
+<tbody id="customerRows"></tbody></table>
+</div>
+</div>
+</section>
+
+<section id="bookings" class="hidden">
+<div class="panel">
+<h2>تسجيل حجز</h2>
+<label>العميل</label>
+<select id="bCustomer"></select>
+<label>نوع البرنامج</label>
+<input id="bProgram" placeholder="مثلاً: عمرة رمضان">
+<label>تاريخ السفر</label>
+<input id="bDate" type="date">
+<label>قيمة الحجز</label>
+<input id="bTotal" type="number" min="0" placeholder="المبلغ">
+<label>المدفوع</label>
+<input id="bPaid" type="number" min="0" placeholder="المبلغ المدفوع">
+<button onclick="addBooking()">حفظ الحجز</button>
+</div>
+<div class="panel">
+<h2>الحجوزات</h2>
+<div class="table-wrap">
+<table><thead><tr><th>العميل</th><th>البرنامج</th><th>التاريخ</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th></tr></thead>
+<tbody id="bookingRows"></tbody></table>
+</div>
+</div>
+</section>
+
+<section id="payments" class="hidden">
+<div class="panel">
+<h2>تسجيل دفعة</h2>
+<label>الحجز</label>
+<select id="pBooking"></select>
+<label>قيمة الدفعة</label>
+<input id="pAmount" type="number" min="1" placeholder="المبلغ">
+<button onclick="addPayment()">تسجيل الدفعة</button>
+</div>
+<div class="panel">
+<h2>سجل المدفوعات</h2>
+<div class="table-wrap">
+<table><thead><tr><th>العميل</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
+<tbody id="paymentRows"></tbody></table>
+</div>
+</div>
+</section>
+
+<div class="panel">
+<button class="danger" onclick="exportData()">تصدير نسخة احتياطية</button>
+<small class="note">احتفظ بنسخة احتياطية من بياناتك بانتظام.</small>
+</div>
+</main>
+
+<script>
+const KEY="ammar_flow_v1";
+let data=JSON.parse(localStorage.getItem(KEY)|| {"customers":[],"bookings":[],"payments":[]} );
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+ render();
+}
+function show(id){
+ document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ render();
+}
+function addCustomer(){
+ let name=cName.value.trim(),phone=cPhone.value.trim();
+ if(!name||!phone)return alert("أدخل اسم العميل ورقم الهاتف");
+ data.customers.push({id:Date.now(),name,phone,service:cService.value});
+ cName.value="";cPhone.value="";
+ save();alert("تم حفظ العميل");
+}
+function addBooking(){
+ let id=Number(bCustomer.value),total=Number(bTotal.value),paid=Number(bPaid.value);
+ if(!id||!bProgram.value.trim()||!bDate.value||total<=0||paid<0||paid>total)
+ return alert("راجع بيانات الحجز والمبالغ");
+ data.bookings.push({id:Date.now(),customer:id,program:bProgram.value,date:bDate.value,total,paid});
+ bProgram.value="";bTotal.value="";bPaid.value="";
+ save();alert("تم حفظ الحجز");
+}
+function addPayment(){
+ let id=Number(pBooking.value),amount=Number(pAmount.value);
+ let booking=data.bookings.find(x=>x.id===id);
+ if(!booking||amount<=0||amount>booking.total-booking.paid)
+ return alert("تحقق من الحجز والمبلغ المتبقي");
+ booking.paid+=amount;
+ data.payments.push({id:Date.now(),booking:id,amount,date:new Date().toLocaleDateString("ar")});
+ pAmount.value="";
+ save();alert("تم تسجيل الدفعة");
+}
+function render(){
+ const money=n=>Number(n||0).toLocaleString("ar");
+ const customer=id=>data.customers.find(x=>x.id===id);
+ sCustomers.textContent=data.customers.length;
+ sBookings.textContent=data.bookings.length;
+ sPaid.textContent=money(data.bookings.reduce((a,b)=>a+b.paid,0));
+ sDue.textContent=money(data.bookings.reduce((a,b)=>a+b.total-b.paid,0));
+
+ customerRows.innerHTML=data.customers.map(c=>`
+ <tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.service)}</td>
+ <td><button onclick="whatsapp( ${esc(c.phone)} , مرحباً ${esc(c.name)} )">مراسلة</button></td></tr>`).join("");
+
+ bCustomer.innerHTML= <option value="">اختر العميل</option> +data.customers.map(c=>
+ `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+
+ bookingRows.innerHTML=data.bookings.map(b=>`
+ <tr><td>${esc(customer(b.customer)?.name||"محذوف")}</td>
+ <td>${esc(b.program)}</td><td>${esc(b.date)}</td>
+ <td>${money(b.total)}</td><td>${money(b.paid)}</td>
+ <td>${money(b.total-b.paid)}</td></tr>`).join("");
+
+ pBooking.innerHTML= <option value="">اختر الحجز</option> +data.bookings.filter(b=>b.total>b.paid).map(b=>
+ `<option value="${b.id}">${esc(customer(b.customer)?.name||"عميل")} - متبقي ${money(b.total-b.paid)}</option>`).join("");
+
+ paymentRows.innerHTML=data.payments.map(p=>{
+ let b=data.bookings.find(x=>x.id===p.booking);
+ return `<tr><td>${esc(customer(b?.customer)?.name||"عميل")}</td><td>${money(p.amount)}</td><td>${esc(p.date)}</td></tr>`;
+ }).join("");
+}
+function esc(v){
+ return String(v??"").replace(/[&<>" ]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;", " :"&quot;"," ":"&#39;"}[c]));
+}
+function whatsapp(phone,message){
+ let p=phone.replace(/\D/g,"");
+ if(p.startsWith("0"))p=p.slice(1);
+ window.open("https://wa.me/"+p+"?text="+encodeURIComponent(message),"_blank");
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="ammar-flow-backup.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+render();
+</script>
+</body>
+</html>
